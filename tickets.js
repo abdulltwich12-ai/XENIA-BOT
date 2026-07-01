@@ -105,13 +105,15 @@ async function createTicketChannel(interaction, kind) {
     new ButtonBuilder().setCustomId('ticket_close').setLabel('🔒 Chiudi ticket').setStyle(ButtonStyle.Danger)
   );
 
+  const messageContent =
+    (premium ? '⭐ **Ticket Premium — priorità staff**\n' : '') +
+    (isExpert && staffRole
+      ? `<@${member.id}> <@&${staffRole.id}> — richiesta prioritaria, un esperto arriva a breve!`
+      : `<@${member.id}> — grazie per averci contattato, lo staff ti risponderà a breve.`);
+
   await ticketChannel
     .send({
-      content:
-        (premium ? '⭐ **Ticket Premium — priorità staff**\n' : '') +
-        (isExpert && staffRole
-          ? `${member} ${staffRole} — richiesta prioritaria, un esperto arriva a breve!`
-          : `${member} — grazie per averci contattato, lo staff ti risponderà a breve.`),
+      content: messageContent,
       components: [closeRow],
     })
     .catch(() => {});
@@ -181,3 +183,4 @@ function registerTickets(client) {
 }
 
 module.exports = { registerTickets, postTicketPanel };
+
