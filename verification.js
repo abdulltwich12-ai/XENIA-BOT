@@ -6,16 +6,13 @@ const {
   ButtonStyle,
   EmbedBuilder,
 } = require('discord.js');
-const { VERIFICATION_CHANNEL_NAME } = require('./config');
+const { VERIFICATION_CHANNEL_NAME, RULES_CHANNEL_NAME } = require('./config');
 const { sendLog } = require('./logging');
+const { RULES_TEXT } = require('./rules');
 
-const RULES_TEXT =
-  '1️⃣ Rispetta tutti i membri e lo staff: niente insulti, discriminazioni o molestie.\n' +
-  '2️⃣ Vietati spam, pubblicità non autorizzata e link di invito ad altri server.\n' +
-  '3️⃣ Vietati contenuti NSFW, illegali o violenti.\n' +
-  '4️⃣ Usa i canali in modo pertinente al loro argomento.\n' +
-  '5️⃣ Segui sempre le indicazioni dello staff.\n\n' +
-  'Cliccando "✅ Accetto il regolamento" confermi di aver letto e accettato queste regole e ottieni accesso al resto del server.';
+const VERIFICATION_TEXT =
+  `${RULES_TEXT}\n\n` +
+  `(Regolamento completo in #${RULES_CHANNEL_NAME}) Cliccando "✅ Accetto il regolamento" confermi di aver letto e accettato queste regole e ottieni accesso al resto del server.`;
 
 function findMemberRole(guild) {
   return guild.roles.cache.find((r) => r.name === '👤 Membro');
@@ -32,7 +29,7 @@ function buildVerificationComponents() {
 async function postVerificationPanel(channel) {
   const embed = new EmbedBuilder()
     .setTitle('📜 Regolamento del server')
-    .setDescription(RULES_TEXT)
+    .setDescription(VERIFICATION_TEXT)
     .setColor(0x2ecc71);
 
   await channel.send({ embeds: [embed], components: buildVerificationComponents() }).catch(() => {});

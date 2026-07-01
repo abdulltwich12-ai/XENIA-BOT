@@ -28,6 +28,13 @@ const TICKET_CATEGORY_NAME = '🎫 TICKET APERTI';
 const TICKET_PANEL_CHANNEL_NAME = 'apri-ticket';
 const WAITING_ROOM_NAME = "🕐 Sala d'attesa";
 const VERIFICATION_CHANNEL_NAME = 'verifica';
+const WELCOME_CHANNEL_NAME = 'benvenuto';
+const RULES_CHANNEL_NAME = 'regole';
+
+const STAFF_ASSISTANCE_ROOMS = [
+  { name: '🔒 Assistenza Staff 1', type: ChannelType.GuildVoice, staffOnly: true },
+  { name: '🔒 Assistenza Staff 2', type: ChannelType.GuildVoice, staffOnly: true },
+];
 
 const COMMUNITY_VOICE_CHANNELS = Array.from({ length: 6 }, (_, i) => ({
   name: `🔊 Vocale ${i + 1}`,
@@ -38,8 +45,8 @@ const XENIA_LAYOUT = [
   {
     name: '📢 INFORMAZIONI',
     channels: [
-      { name: 'benvenuto', type: ChannelType.GuildText, readOnly: true },
-      { name: 'regole', type: ChannelType.GuildText, readOnly: true },
+      { name: WELCOME_CHANNEL_NAME, type: ChannelType.GuildText, readOnly: true },
+      { name: RULES_CHANNEL_NAME, type: ChannelType.GuildText, readOnly: true },
       { name: VERIFICATION_CHANNEL_NAME, type: ChannelType.GuildText, readOnly: true },
       { name: 'annunci', type: ChannelType.GuildText, readOnly: true },
     ],
@@ -50,7 +57,8 @@ const XENIA_LAYOUT = [
       { name: TICKET_PANEL_CHANNEL_NAME, type: ChannelType.GuildText, gated: true },
       { name: 'faq', type: ChannelType.GuildText, gated: true },
       { name: 'staff-ticket', type: ChannelType.GuildText, staffOnly: true },
-      { name: WAITING_ROOM_NAME, type: ChannelType.GuildVoice, gated: true },
+      { name: WAITING_ROOM_NAME, type: ChannelType.GuildVoice, waitingRoom: true },
+      ...STAFF_ASSISTANCE_ROOMS,
     ],
   },
   {
@@ -100,4 +108,6 @@ module.exports = {
   TICKET_PANEL_CHANNEL_NAME,
   WAITING_ROOM_NAME,
   VERIFICATION_CHANNEL_NAME,
+  WELCOME_CHANNEL_NAME,
+  RULES_CHANNEL_NAME,
 };
