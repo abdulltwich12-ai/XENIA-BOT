@@ -9,6 +9,7 @@ const {
 } = require('discord.js');
 const { TICKET_CATEGORY_NAME, TICKET_PANEL_CHANNEL_NAME, WAITING_ROOM_NAME } = require('./config');
 const { sendLog } = require('./logging');
+const { isPremium } = require('./premium');
 
 const TICKET_COOLDOWN_MS = 30_000;
 const lastTicketAt = new Map(); // userId -> timestamp
@@ -51,10 +52,11 @@ async function findOrCreateTicketCategory(guild) {
 async function createTicketChannel(interaction, kind) {
   const guild = interaction.guild;
   const member = interaction.member;
+  const premium = isPremium(member);
 
   const now = Date.now();
   const last = lastTicketAt.get(member.id) ?? 0;
-  if (now - last < TICKET_COOLDOWN_MS) {
+  if (!premium && now - last < TICKET_COOLDOWN_MS) {
     await interaction.reply({ content: 'Attendi qualche secondo prima di aprire un altro ticket.', ephemeral: true });
     return;
   }
@@ -106,12 +108,17 @@ async function createTicketChannel(interaction, kind) {
   await ticketChannel
     .send({
       content:
-        isExpert && staffRole
+        (premium ? '⭐ **Ticket Premium — priorità staff**\n' : '') +
+        (isExpert && staffRole
           ? `${member} ${staffRole} — richiesta prioritaria, un esperto arriva a breve!`
-          : `${member} — grazie per averci contattato, lo staff ti risponderà a breve.`,
+          : `${member} — grazie per averci contattato, lo staff ti risponderà a breve.`),
       components: [closeRow],
     })
     .catch(() => {});
+
+  if (premium) {
+    await ticketChannel.setPosition(0).catch(() => {});
+  }
 
   if (isExpert && member.voice.channelId) {
     const waitingRoom = guild.channels.cache.find((c) => c.name === WAITING_ROOM_NAME && c.type === ChannelType.GuildVoice);
@@ -123,7 +130,7 @@ async function createTicketChannel(interaction, kind) {
   await interaction.reply({ content: `Ticket aperto: ${ticketChannel}`, ephemeral: true });
 
   await sendLog(guild, 'log-moderazione', {
-    content: `🎫 Nuovo ticket ${isExpert ? '(esperto) ' : ''}aperto da ${member.user.tag}: ${ticketChannel}`,
+    content: `🎫 Nuovo ticket ${premium ? '⭐(premium) ' : ''}${isExpert ? '(esperto) ' : ''}aperto da ${member.user.tag}: ${ticketChannel}`,
   });
 }
 

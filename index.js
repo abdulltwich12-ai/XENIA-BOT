@@ -1,12 +1,12 @@
 require('dotenv').config();
 const { Client, GatewayIntentBits, Events, ChannelType, PermissionFlagsBits } = require('discord.js');
-const { XENIA_ROLES, XENIA_LAYOUT, REQUIRED_BOT_PERMISSIONS, TICKET_PANEL_CHANNEL_NAME } = require('./config');
+const { XENIA_ROLES, XENIA_LAYOUT, REQUIRED_BOT_PERMISSIONS, TICKET_PANEL_CHANNEL_NAME, VERIFICATION_CHANNEL_NAME } = require('./config');
 const { registerLogging, sendLog } = require('./logging');
 const { registerSecurity } = require('./security');
 const { registerFriendRooms } = require('./friendRooms');
-const { registerAi } = require('./ai');
 const { registerTickets, postTicketPanel } = require('./tickets');
 const { registerSupportRooms } = require('./supportRooms');
+const { registerVerification, postVerificationPanel } = require('./verification');
 
 if (!process.env.DISCORD_TOKEN) {
   console.error('Errore: DISCORD_TOKEN mancante nel file .env. Il bot non può avviarsi.');
@@ -36,6 +36,15 @@ function buildOverwrites(ch, everyoneId, createdRoles) {
       { id: createdRoles.admin.id, allow: [PermissionFlagsBits.ViewChannel] },
     ];
   }
+  if (ch.gated) {
+    return [
+      { id: everyoneId, deny: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.Connect] },
+      { id: createdRoles.member.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.Connect] },
+      { id: createdRoles.premium.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.Connect] },
+      { id: createdRoles.staff.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.Connect] },
+      { id: createdRoles.admin.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.Connect] },
+    ];
+  }
   if (ch.readOnly) {
     return [
       { id: everyoneId, deny: [PermissionFlagsBits.SendMessages] },
@@ -49,9 +58,9 @@ function buildOverwrites(ch, everyoneId, createdRoles) {
 registerLogging(client);
 registerSecurity(client);
 registerFriendRooms(client);
-registerAi(client);
 registerTickets(client);
 registerSupportRooms(client);
+registerVerification(client);
 
 client.once(Events.ClientReady, (readyClient) => {
   console.log(`Bot connesso come ${readyClient.user.tag}`);
@@ -134,14 +143,18 @@ client.on(Events.MessageCreate, async (message) => {
           if (ch.name === TICKET_PANEL_CHANNEL_NAME) {
             await postTicketPanel(createdChannel);
           }
+          if (ch.name === VERIFICATION_CHANNEL_NAME) {
+            await postVerificationPanel(createdChannel);
+          }
         }
       }
 
       await status.channel
         .send(
-          'Server XENIA ricreato: ruoli 👑 Amministratore / 🎫 Staff Assistenza / 👤 Membro e canali pronti.\n' +
-            'Assegna i ruoli ai membri per dare accesso a #staff-ticket e alla scrittura in #benvenuto, #regole, #annunci.\n' +
-            'Novità: protezione anti-raid/anti-spam attiva, log estesi in #log-sicurezza, stanze vocali private tramite "➕ Crea una stanza", pannello ticket con bottoni in #apri-ticket, 6 canali vocali comunità, sala d\'attesa + stanze di assistenza private (`!assistenza @utente`), e assistente IA in #assistente-ia.'
+          'Server XENIA ricreato: ruoli 👑 Amministratore / 🎫 Staff Assistenza / 👤 Membro / ⭐ Premium e canali pronti.\n' +
+            'I nuovi membri entrano senza ruoli e vedono solo #benvenuto, #regole, #verifica e #annunci: dopo aver cliccato "✅ Accetto il regolamento" in #verifica ottengono automaticamente il ruolo 👤 Membro e sbloccano il resto del server.\n' +
+            'Il ruolo ⭐ Premium va assegnato manualmente ai membri che sottoscrivono l\'abbonamento: sblocca stanze vocali senza limiti, comandi extra (`!stanza espelli/trasferisci/blocca/sblocca`) e priorità ticket.\n' +
+            'Novità: protezione anti-raid/anti-spam attiva, log estesi in #log-sicurezza, stanze vocali private tramite "➕ Crea una stanza", pannello ticket con bottoni in #apri-ticket, 6 canali vocali comunità, sala d\'attesa + stanze di assistenza private (`!assistenza @utente`).'
         )
         .catch(() => {});
       await status.delete().catch(() => {});
@@ -157,7 +170,7 @@ client.on(Events.MessageCreate, async (message) => {
     }
   } else if (message.content === '!setup-xenia') {
     message.reply(
-      'Questo comando cancella TUTTI i canali e ruoli esistenti e ricrea la struttura di XENIA (canali + ruoli Amministratore/Staff/Membro + canali log + stanze amici + assistente IA). ' +
+      'Questo comando cancella TUTTI i canali e ruoli esistenti e ricrea la struttura di XENIA (canali + ruoli Amministratore/Staff/Membro/Premium + canali log + stanze amici + verifica all\'ingresso). ' +
         'Per confermare scrivi: `!setup-xenia confirm`'
     );
   }

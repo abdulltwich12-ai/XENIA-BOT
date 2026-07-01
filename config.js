@@ -18,12 +18,16 @@ const XENIA_ROLES = [
   { key: 'member', name: '👤 Membro', color: 0x2ecc71, hoist: false, permissions: [] },
 ];
 
+const PREMIUM_ROLE_NAME = '⭐ Premium';
+
+XENIA_ROLES.push({ key: 'premium', name: PREMIUM_ROLE_NAME, color: 0xf1c40f, hoist: true, permissions: [] });
+
 const FRIEND_ROOMS_HUB_NAME = '➕ Crea una stanza';
-const AI_CHANNEL_NAME = 'assistente-ia';
 const SUPPORT_CATEGORY_NAME = '🎫 ASSISTENZA';
 const TICKET_CATEGORY_NAME = '🎫 TICKET APERTI';
 const TICKET_PANEL_CHANNEL_NAME = 'apri-ticket';
 const WAITING_ROOM_NAME = "🕐 Sala d'attesa";
+const VERIFICATION_CHANNEL_NAME = 'verifica';
 
 const COMMUNITY_VOICE_CHANNELS = Array.from({ length: 6 }, (_, i) => ({
   name: `🔊 Vocale ${i + 1}`,
@@ -36,37 +40,34 @@ const XENIA_LAYOUT = [
     channels: [
       { name: 'benvenuto', type: ChannelType.GuildText, readOnly: true },
       { name: 'regole', type: ChannelType.GuildText, readOnly: true },
+      { name: VERIFICATION_CHANNEL_NAME, type: ChannelType.GuildText, readOnly: true },
       { name: 'annunci', type: ChannelType.GuildText, readOnly: true },
     ],
   },
   {
     name: SUPPORT_CATEGORY_NAME,
     channels: [
-      { name: TICKET_PANEL_CHANNEL_NAME, type: ChannelType.GuildText },
-      { name: 'faq', type: ChannelType.GuildText },
+      { name: TICKET_PANEL_CHANNEL_NAME, type: ChannelType.GuildText, gated: true },
+      { name: 'faq', type: ChannelType.GuildText, gated: true },
       { name: 'staff-ticket', type: ChannelType.GuildText, staffOnly: true },
-      { name: WAITING_ROOM_NAME, type: ChannelType.GuildVoice },
+      { name: WAITING_ROOM_NAME, type: ChannelType.GuildVoice, gated: true },
     ],
   },
   {
     name: '💬 COMUNITÀ',
     channels: [
-      { name: 'chat-generale', type: ChannelType.GuildText },
-      { name: 'off-topic', type: ChannelType.GuildText },
-      ...COMMUNITY_VOICE_CHANNELS,
+      { name: 'chat-generale', type: ChannelType.GuildText, gated: true },
+      { name: 'off-topic', type: ChannelType.GuildText, gated: true },
+      ...COMMUNITY_VOICE_CHANNELS.map((ch) => ({ ...ch, gated: true })),
     ],
   },
   {
     name: '🔊 VOCALE',
     channels: [
-      { name: 'Lounge', type: ChannelType.GuildVoice },
-      { name: 'Supporto Vocale', type: ChannelType.GuildVoice },
-      { name: FRIEND_ROOMS_HUB_NAME, type: ChannelType.GuildVoice },
+      { name: 'Lounge', type: ChannelType.GuildVoice, gated: true },
+      { name: 'Supporto Vocale', type: ChannelType.GuildVoice, gated: true },
+      { name: FRIEND_ROOMS_HUB_NAME, type: ChannelType.GuildVoice, gated: true },
     ],
-  },
-  {
-    name: '🤖 ASSISTENTE IA',
-    channels: [{ name: AI_CHANNEL_NAME, type: ChannelType.GuildText }],
   },
   {
     name: '📁 LOG',
@@ -92,10 +93,11 @@ module.exports = {
   XENIA_ROLES,
   XENIA_LAYOUT,
   REQUIRED_BOT_PERMISSIONS,
+  PREMIUM_ROLE_NAME,
   FRIEND_ROOMS_HUB_NAME,
-  AI_CHANNEL_NAME,
   SUPPORT_CATEGORY_NAME,
   TICKET_CATEGORY_NAME,
   TICKET_PANEL_CHANNEL_NAME,
   WAITING_ROOM_NAME,
+  VERIFICATION_CHANNEL_NAME,
 };
